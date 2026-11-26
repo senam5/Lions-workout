@@ -23,8 +23,8 @@
  * - Every sign-up = one row, numbered in order (#), with a code (LION-001, LION-002...).
  *   The player sees the code on screen and puts it in the e-Transfer message.
  * - When someone pays, type "yes" in the Paid column (and the amount if you want).
- * - The first 20 who PAID get a spot. Everyone after that is waitlist.
- * - The page shows "X / 20 SPOTS LEFT" live, counting only the Paid = yes rows.
+ * - 15 spots (3 teams of 5). Every sign-up holds a spot; after 15 it's waitlist.
+ * - The page shows "X / 15 LEFT" live, counting sign-ups (names starting "test" are ignored).
  *
  * NOV 5 UPDATE: Age replaces Date of birth, parent/guardian columns for players
  * under 18, Code / Amount / Status columns. Running setupTab once moves the old
@@ -173,7 +173,7 @@ function doPost(e) {
   }
 }
 
-var SPOTS = 20;
+var SPOTS = 15;   // Nov 26: cap 15 = 3 teams of 5. Counter now counts SIGN-UPS (not payments), so 11 signed up -> "4 / 15 LEFT"
 
 // GET ?action=spots  ->  { paid, spots, left }  (counts rows with Paid = yes / oui / y / x)
 function doGet(e) {
@@ -181,13 +181,16 @@ function doGet(e) {
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      var sh = tab_(), last = sh.getLastRow(), paid = 0;
+      var sh = tab_(), last = sh.getLastRow(), paid = 0, taken = 0;
       if (last > 1) {
-        sh.getRange(2, col_('Paid'), last - 1, 1).getValues().forEach(function (r) {
+        var names = sh.getRange(2, col_('Full name'), last - 1, 1).getValues();
+        sh.getRange(2, col_('Paid'), last - 1, 1).getValues().forEach(function (r, i) {
+          var n = String(names[i][0]).trim();
+          if (n && !/^test/i.test(n)) taken++;   // every real sign-up holds a spot (test rows ignored)
           if (/^(yes|oui|y|x|paid|payé|paye)$/i.test(String(r[0]).trim())) paid++;
         });
       }
-      return out_({ ok: true, paid: paid, spots: SPOTS, left: Math.max(0, SPOTS - paid) });
+      return out_({ ok: true, paid: paid, taken: taken, spots: SPOTS, left: Math.max(0, SPOTS - taken) });
     } finally {
       lock.releaseLock();
     }
