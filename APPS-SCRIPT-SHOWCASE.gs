@@ -190,7 +190,8 @@ function doGet(e) {
           if (/^(yes|oui|y|x|paid|payé|paye)$/i.test(String(r[0]).trim())) paid++;
         });
       }
-      return out_({ ok: true, paid: paid, taken: taken, spots: SPOTS, left: Math.max(0, SPOTS - taken) });
+      // full = 15 have PAID (no more spots). Before that, sign-ups past 15 are welcome: first 15 to pay play.
+      return out_({ ok: true, paid: paid, taken: taken, spots: SPOTS, left: Math.max(0, SPOTS - taken), full: paid >= SPOTS });
     } finally {
       lock.releaseLock();
     }

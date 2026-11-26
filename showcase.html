@@ -184,7 +184,7 @@
 
       <button class="btn-primary" type="submit" id="go" style="width:100%">REGISTER · S'INSCRIRE →</button>
       <div class="status" id="status"></div>
-      <p class="note">Pay the $25 in cash or by Interac e-Transfer to <b>senam583@gmail.com</b> (put your full name in the message). Put your code in the e-Transfer message. Your spot is confirmed once payment is received. When the 15 spots are full, new sign-ups go on the waitlist.<br>Paiement de 25 $ comptant ou par virement Interac à <b>senam583@gmail.com</b> (votre nom complet dans le message). Mettez votre code dans le message du virement. Votre place est confirmée à la réception du paiement.<br>Questions? DM us on Instagram <a href="https://www.instagram.com/stlaw_bbmensd2/">@stlaw_bbmensd2</a></p>
+      <p class="note">Pay the $25 in cash or by Interac e-Transfer to <b>senam583@gmail.com</b> (put your full name in the message). Put your code in the e-Transfer message. Your spot is confirmed once payment is received. The first 15 to pay get the spots.<br>Paiement de 25 $ comptant ou par virement Interac à <b>senam583@gmail.com</b> (votre nom complet dans le message). Mettez votre code dans le message du virement. Votre place est confirmée à la réception du paiement.<br>Questions? DM us on Instagram <a href="https://www.instagram.com/stlaw_bbmensd2/">@stlaw_bbmensd2</a></p>
     </form>
   </div>
 
@@ -208,10 +208,14 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwYWu1ljrSSJ3Qxuc67CPUWu
 // The last count is saved on the phone, so a returning visitor sees it right away while the sheet refreshes it.
 function showSpots(d) {
   var big = document.getElementById('spots-big'), small = document.getElementById('spots-small');
-  if (d.left <= 0) {
+  if (d.full) {
     big.textContent = 'FULL · WAITLIST';
     big.style.color = 'var(--lion)';
     small.textContent = "Waitlist open · Liste d'attente";
+  } else if (d.left <= 0) {
+    big.innerHTML = d.spots + ' <span style="color:var(--grey)">/ ' + d.spots + '</span> SIGNED UP';
+    big.style.color = 'var(--lion)';
+    small.textContent = 'First ' + d.spots + ' to pay play · Les ' + d.spots + ' premiers à payer jouent';
   } else {
     big.innerHTML = d.left + ' <span style="color:var(--grey)">/ ' + d.spots + '</span> LEFT';
     if (d.left <= 5) big.style.color = 'var(--lion)';
@@ -222,7 +226,7 @@ try { var saved = JSON.parse(localStorage.getItem('lionsSpots')); if (saved && t
 fetch(ENDPOINT + '?action=spots').then(function (r) { return r.json(); }).then(function (d) {
   if (!d || !d.ok || typeof d.left !== 'number') return;
   showSpots(d);
-  try { localStorage.setItem('lionsSpots', JSON.stringify({ left: d.left, spots: d.spots })); } catch (err) {}
+  try { localStorage.setItem('lionsSpots', JSON.stringify({ left: d.left, spots: d.spots, full: d.full })); } catch (err) {}
 }).catch(function () {});
 
 function val(id) { return document.getElementById(id).value.trim(); }
