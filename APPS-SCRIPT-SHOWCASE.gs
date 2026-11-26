@@ -23,8 +23,8 @@
  * - Every sign-up = one row, numbered in order (#), with a code (LION-001, LION-002...).
  *   The player sees the code on screen and puts it in the e-Transfer message.
  * - When someone pays, type "yes" in the Paid column (and the amount if you want).
- * - 15 spots (3 teams of 5). Every sign-up holds a spot; after 15 it's waitlist.
- * - The page shows "X / 15 LEFT" live, counting sign-ups (names starting "test" are ignored).
+ * - 15 spots (3 teams of 5). The first 15 who PAID get a spot. Everyone after that is waitlist.
+ * - The page shows "X / 15 LEFT" live, counting only the Paid = yes rows (blank or "n" = not counted).
  *
  * NOV 5 UPDATE: Age replaces Date of birth, parent/guardian columns for players
  * under 18, Code / Amount / Status columns. Running setupTab once moves the old
@@ -173,7 +173,7 @@ function doPost(e) {
   }
 }
 
-var SPOTS = 15;   // Nov 26: cap 15 = 3 teams of 5. Counter now counts SIGN-UPS (not payments), so 11 signed up -> "4 / 15 LEFT"
+var SPOTS = 15;   // Nov 26: cap 15 = 3 teams of 5. Counts PAID rows only (Paid = yes).
 
 // GET ?action=spots  ->  { paid, spots, left }  (counts rows with Paid = yes / oui / y / x)
 function doGet(e) {
@@ -190,8 +190,8 @@ function doGet(e) {
           if (/^(yes|oui|y|x|paid|payé|paye)$/i.test(String(r[0]).trim())) paid++;
         });
       }
-      // full = 15 have PAID (no more spots). Before that, sign-ups past 15 are welcome: first 15 to pay play.
-      return out_({ ok: true, paid: paid, taken: taken, spots: SPOTS, left: Math.max(0, SPOTS - taken), full: paid >= SPOTS });
+      // Only PAID rows take a spot (Paid = yes). Blank or "n" = not counted.
+      return out_({ ok: true, paid: paid, taken: taken, spots: SPOTS, left: Math.max(0, SPOTS - paid), full: paid >= SPOTS });
     } finally {
       lock.releaseLock();
     }

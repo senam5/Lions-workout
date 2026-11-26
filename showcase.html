@@ -204,18 +204,14 @@
 // Web App URL of APPS-SCRIPT-SHOWCASE.gs (Deploy → Web app → /exec)
 var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwYWu1ljrSSJ3Qxuc67CPUWuq7MOp40cD4vU2A8AD86A6DaVwzjszrJDtoJJ8qsa3R2/exec';
 
-// Live spots: counts every sign-up in the sheet (test rows ignored). If it can't load, the page keeps "15 SPOTS".
+// Live spots: counts only the rows marked Paid in the sheet. If it can't load, the page keeps "15 SPOTS".
 // The last count is saved on the phone, so a returning visitor sees it right away while the sheet refreshes it.
 function showSpots(d) {
   var big = document.getElementById('spots-big'), small = document.getElementById('spots-small');
-  if (d.full) {
+  if (d.full || d.left <= 0) {
     big.textContent = 'FULL · WAITLIST';
     big.style.color = 'var(--lion)';
     small.textContent = "Waitlist open · Liste d'attente";
-  } else if (d.left <= 0) {
-    big.innerHTML = d.spots + ' <span style="color:var(--grey)">/ ' + d.spots + '</span> SIGNED UP';
-    big.style.color = 'var(--lion)';
-    small.textContent = 'First ' + d.spots + ' to pay play · Les ' + d.spots + ' premiers à payer jouent';
   } else {
     big.innerHTML = d.left + ' <span style="color:var(--grey)">/ ' + d.spots + '</span> LEFT';
     if (d.left <= 5) big.style.color = 'var(--lion)';
