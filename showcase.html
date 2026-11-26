@@ -205,8 +205,8 @@
 var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwYWu1ljrSSJ3Qxuc67CPUWuq7MOp40cD4vU2A8AD86A6DaVwzjszrJDtoJJ8qsa3R2/exec';
 
 // Live spots: counts every sign-up in the sheet (test rows ignored). If it can't load, the page keeps "15 SPOTS".
-fetch(ENDPOINT + '?action=spots').then(function (r) { return r.json(); }).then(function (d) {
-  if (!d || !d.ok || typeof d.left !== 'number') return;
+// The last count is saved on the phone, so a returning visitor sees it right away while the sheet refreshes it.
+function showSpots(d) {
   var big = document.getElementById('spots-big'), small = document.getElementById('spots-small');
   if (d.left <= 0) {
     big.textContent = 'FULL · WAITLIST';
@@ -217,6 +217,12 @@ fetch(ENDPOINT + '?action=spots').then(function (r) { return r.json(); }).then(f
     if (d.left <= 5) big.style.color = 'var(--lion)';
     small.textContent = 'Spots left · Places restantes';
   }
+}
+try { var saved = JSON.parse(localStorage.getItem('lionsSpots')); if (saved && typeof saved.left === 'number') showSpots(saved); } catch (err) {}
+fetch(ENDPOINT + '?action=spots').then(function (r) { return r.json(); }).then(function (d) {
+  if (!d || !d.ok || typeof d.left !== 'number') return;
+  showSpots(d);
+  try { localStorage.setItem('lionsSpots', JSON.stringify({ left: d.left, spots: d.spots })); } catch (err) {}
 }).catch(function () {});
 
 function val(id) { return document.getElementById(id).value.trim(); }
